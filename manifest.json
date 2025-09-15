@@ -13,39 +13,38 @@
   ],
 
   "host_permissions": [
-    "*://*.amazon.com/*",
-    "*://*.ebay.com/*",
-    "*://*.walmart.com/*",
-    "*://*.zara.com/*",
-    "*://*.zara.net/*",
-    "*://*.shopbop.com/*",
-    "*://*.net-a-porter.com/*",
-    "*://*.bergdorfgoodman.com/*",
-    "*://*.ssense.com/*",
-    "*://*.dwr.com/*",
-    "*://*.mango.com/*",
-    "*://shop.mango.com/*",
-    "*://*.theoutnet.com/*",
-    "*://*.jcrew.com/*",
-    "https://ocapi.jcrew.com/*",
-    "*://*.jcrewfactory.com/*",
+    "*://*.gap.com/*",
+    "*://*.gapfactory.com/*",
+    "*://*.oldnavy.com/*",
+    "*://*.bananarepublic.com/*",
     "*://*.abercrombie.com/*",
+    "*://*.abercrombiekids.com/*",
     "*://*.hollisterco.com/*",
-    "*://*.anf.com/*",
-    "*://*.kith.com/*",
-    "*://*.sophiebuhai.com/*",
-    "*://*.myshopify.com/*",
     "*://*.uniqlo.com/*",
-    "*://*.gilt.com/*",
-    "*://*.ruelala.com/*",
-    "*://*.brooklinen.com/*",
-    "*://*.mytheresa.com/*",
-    "*://*.bostongeneralstore.com/*",
     "*://*.fastretailing.com/*",
     "*://*.elgnisolqinu.com/*",
-    "*://store.moma.org/*",
-    "*://*.momastore.org/*",
-    "*://*.moma.org/*"
+    "*://*.zara.com/*",
+    "*://*.zara.net/*",
+    "*://*.mango.com/*",
+    "*://shop.mango.com/*",
+    "*://*.ebay.com/*",
+    "*://*.brooklinen.com/*",
+    "*://*.jcrew.com/*",
+    "*://ocapi.jcrew.com/*",
+    "*://*.jcrewfactory.com/*",
+    "*://*.anf.com/*",
+    "*://*.walmart.com/*",
+    "*://*.amazon.com/*",
+    "*://*.net-a-porter.com/*",
+    "*://*.bergdorfgoodman.com/*",
+    "*://*.theoutnet.com/*",
+    "*://*.kith.com/*",
+    "*://*.myshopify.com/*",
+    "*://*.sophiebuhai.com/*",
+    "*://*.shopbop.com/*",
+    "*://*.dwr.com/*",
+    "*://*.mytheresa.com/*",
+    "*://*.sezane.com/*"
   ],
 
   "background": { "service_worker": "background.js" },
@@ -71,20 +70,35 @@
 
   "web_accessible_resources": [
     {
-      "resources": ["Inpage/pageHook.inpage.js"],
-      "matches": ["<all_urls>"]
-    },
-    {
-      "resources": ["Inpage/pageHook.hybris.inpage.js"],
-      "matches": ["*://*.zara.com/*", "*://*.mango.com/*", "*://shop.mango.com/*"]
-    },
-    {
-      "resources": ["Inpage/pageHook.sfcc.inpage.js"],
+      "resources": [
+        "Inpage/uc_debug_helper.inpage.js",
+        "Inpage/pageHook.inpage.js",
+        "Inpage/pageHook.hybris.inpage.js",
+        "Inpage/pageHook.sfcc.inpage.js"
+      ],
       "matches": ["<all_urls>"]
     }
   ],
 
   "content_scripts": [
+    {
+      "matches": [
+        "*://*.gap.com/*",
+        "*://*.gapfactory.com/*",
+        "*://*.oldnavy.com/*",
+        "*://*.bananarepublic.com/*",
+        "*://*.abercrombie.com/*",
+        "*://*.abercrombiekids.com/*",
+        "*://*.hollisterco.com/*",
+        "*://*.uniqlo.com/*",
+        "*://*.fastretailing.com/*",
+        "*://*.elgnisolqinu.com/*",
+        "*://*.brooklinen.com/*"
+      ],
+      "js": ["content-scripts/genericAddListener.js"],
+      "run_at": "document_start",
+      "all_frames": true
+    },
     {
       "matches": ["*://*.shopbop.com/*"],
       "js": [
@@ -114,7 +128,7 @@
       "all_frames": false
     },
     {
-      "matches": ["*://*.zara.com/*"],
+      "matches": ["*://*.zara.com/*", "*://*.zara.net/*"],
       "js": [
         "content-scripts/pageBridge.hybris.js",
         "content-scripts/zaraAddListener.js",
@@ -186,7 +200,7 @@
     {
       "matches": [
         "*://*.jcrew.com/*",
-        "https://ocapi.jcrew.com/*",
+        "*://ocapi.jcrew.com/*",
         "*://*.jcrewfactory.com/*",
         "*://*.abercrombie.com/*",
         "*://*.hollisterco.com/*",
@@ -204,34 +218,14 @@
       "matches": ["*://*.kith.com/*", "*://*.myshopify.com/*"],
       "js": [
         "content-scripts/pageBridge.js",
-        "content-scripts/genericAddListener.js"
-      ],
-      "run_at": "document_start",
-      "all_frames": true
-    },
-    {
-      "matches": ["*://*.kith.com/*", "*://*.myshopify.com/*"],
-      "js": ["content-scripts/toastListener.js"],
-      "run_at": "document_start",
-      "all_frames": true
-    },
-    {
-      "matches": ["*://*.sophiebuhai.com/*"],
-      "js": [
-        "content-scripts/pageBridge.js",
-        "content-scripts/genericAddListener.js"
+        "content-scripts/genericAddListener.js",
+        "content-scripts/toastListener.js"
       ],
       "run_at": "document_start",
       "all_frames": true
     },
     {
       "matches": ["*://*.sophiebuhai.com/*"],
-      "js": ["content-scripts/toastListener.js"],
-      "run_at": "document_start",
-      "all_frames": true
-    },
-    {
-      "matches": ["*://*.uniqlo.com/*"],
       "js": [
         "content-scripts/pageBridge.js",
         "content-scripts/genericAddListener.js",
@@ -239,6 +233,12 @@
       ],
       "run_at": "document_start",
       "all_frames": true
+    },
+    {
+      "matches": ["*://*.mytheresa.com/*", "*://*.sezane.com/*"],
+      "js": ["content-scripts/genericAddListener.js"],
+      "run_at": "document_idle",
+      "all_frames": false
     },
     {
       "matches": ["*://*/*"],
@@ -257,11 +257,11 @@
         "*://*/privacy*",
         "*://*/terms*",
         "*://*/sitemap*",
-
         "*://*.amazon.com/*",
         "*://*.ebay.com/*",
         "*://*.walmart.com/*",
         "*://*.zara.com/*",
+        "*://*.zara.net/*",
         "*://*.shopbop.com/*",
         "*://*.net-a-porter.com/*",
         "*://*.dwr.com/*",
@@ -269,7 +269,7 @@
         "*://*.mango.com/*",
         "*://shop.mango.com/*",
         "*://*.jcrew.com/*",
-        "https://ocapi.jcrew.com/*",
+        "*://ocapi.jcrew.com/*",
         "*://*.jcrewfactory.com/*",
         "*://*.abercrombie.com/*",
         "*://*.hollisterco.com/*",
