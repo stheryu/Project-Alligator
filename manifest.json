@@ -40,6 +40,14 @@
     "*://*.ruelala.com/*",
     "*://*.brooklinen.com/*",
     "*://*.mytheresa.com/*",
+    "*://*.sephora.com/*",
+    "*://*.sephora.us/*",
+    "*://*.sephora.fr/*",
+    "*://*.sephora.ca/*",
+    "*://*.sephora.co.uk/*",
+    "*://*.sephora.de/*",
+    "*://*.sephora.it/*",
+    "*://*.sephora.es/*",
     "*://*.bostongeneralstore.com/*",
     "*://*.fastretailing.com/*",
     "*://*.elgnisolqinu.com/*",
@@ -231,6 +239,26 @@
       "all_frames": true
     },
     {
+      "matches": ["*://*.sephora.com/*", "*://*.sephora.us/*", "*://*.sephora.fr/*", "*://*.sephora.ca/*", "*://*.sephora.co.uk/*", "*://*.sephora.de/*", "*://*.sephora.it/*", "*://*.sephora.es/*"],
+      "js": [
+        "content-scripts/pageBridge.js",
+        "content-scripts/sephoraAddListener.js",
+        "content-scripts/toastListener.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true
+    },
+    {
+      "matches": ["*://*.mytheresa.com/*"],
+      "js": [
+        "content-scripts/pageBridge.js",
+        "content-scripts/mytheresaAddListener.js",
+        "content-scripts/toastListener.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true
+    },
+    {
       "matches": ["*://*.uniqlo.com/*"],
       "js": [
         "content-scripts/pageBridge.js",
@@ -275,7 +303,16 @@
         "*://*.hollisterco.com/*",
         "*://*.anf.com/*",
         "*://*.kith.com/*",
-        "*://*.sophiebuhai.com/*"
+        "*://*.sophiebuhai.com/*",
+        "*://*.mytheresa.com/*",
+        "*://*.sephora.com/*",
+        "*://*.sephora.us/*",
+        "*://*.sephora.fr/*",
+        "*://*.sephora.ca/*",
+        "*://*.sephora.co.uk/*",
+        "*://*.sephora.de/*",
+        "*://*.sephora.it/*",
+        "*://*.sephora.es/*"
       ],
       "js": [
         "content-scripts/pageBridge.js",

@@ -20,7 +20,7 @@
 
   // Off-PDP legit add flows (inject in-page hook + allow settled adds)
   const ALLOW_OFF_PDP_HOSTS =
-    /(\.|^)dwr\.com$|(\.|^)uniqlo\.com$|(\.|^)zara\.(com|net)$|(\.|^)mango\.com$|(\.|^)ebay\.com$|(\.|^)gilt\.com$|(\.|^)ruelala\.com$|(\.|^)brooklinen\.com$|(\.|^)mytheresa\.com$/i;
+    /(\.|^)dwr\.com$|(\.|^)uniqlo\.com$|(\.|^)zara\.(com|net)$|(\.|^)mango\.com$|(\.|^)ebay\.com$|(\.|^)gilt\.com$|(\.|^)ruelala\.com$|(\.|^)brooklinen\.com$|(\.|^)mytheresa\.com$|(\.|^)sephora\.(com|us|fr|ca|co\.uk|de|it|es)$/i;
 
   // ---------- global state ----------
   const STATE = (window.__UC_GENERIC_STATE ||= {
@@ -50,7 +50,7 @@
   const absUrl = (u) => { try { return new URL(u, location.href).toString(); } catch { return u || ""; } };
   const looksLikePixel = (u = "") => {
     const x = String(u).toLowerCase();
-    return !x || x.startsWith("data:") || x.endsWith(".svg") || /pixel|1x1|spacer|beacon/.test(x);
+    return !x || x.startsWith("data:") || x.endsWith(".svg") || /pixel|1x1|spacer|beacon|logo|icon|brand|favicon/.test(x);
   };
   const pickBestFromSrcset = (ss) => {
     if (!ss) return "";
@@ -73,9 +73,10 @@
   // price sanitation + noise filters
   const CUR_NUM_RE = /([$€£¥₹])\s*([0-9][\d.,]*)|(?:\b(USD|CAD|EUR|GBP|JPY|INR)\b)\s*([0-9][\d.,]*)|([0-9][\d.,]*)\s*\b(USD|CAD|EUR|GBP|JPY|INR)\b/i;
   const BNPL_RE = /(afterpay|klarna|affirm|sezzle|quadpay|zip\s*pay|shop\s*pay|paypal\s*pay|interest[-\s]?free|installments?|installment|per\s*(month|mo\.?|payment|installment)|\b\d+\s*(x|payments?)\s*of|\bpay\s+in\s+\d+)/i;
-  const MEMBERSHIP_RE = /(rue\s*now|rue\s*unlimited|gilt\s*unlimited|unlimited\s*shipping|shipping\s*pass|membership|subscribe|trial|free\s*shipping\s*(?:year|every|today)?)/i;
-  const LISTISH_RE = /\b(list|msrp|compare|original|was|before|strikethrough|tachado|prix\s*barré|precio\s*tachado)\b/i;
-  const CURRENTISH_RE = /\b(now|our\s*price|current|sale|today|your\s*price|price\s*(?:now|today))\b/i;
+  const MEMBERSHIP_RE = /(rue\s*now|rue\s*unlimited|gilt\s*unlimited|unlimited\s*shipping|shipping\s*pass|membership|subscribe|trial|free\s*shipping\s*(?:year|every|today)?|sephora\s*play|vib|rouge|beauty\s*insider)/i;
+  const LISTISH_RE = /\b(list|msrp|compare|original|was|before|strikethrough|tachado|prix\s*barré|precio\s*tachado|retail|rrp)\b/i;
+  const CURRENTISH_RE = /\b(now|our\s*price|current|sale|today|your\s*price|price\s*(?:now|today)|sale\s*price|final\s*price)\b/i;
+  const LOGO_RE = /(logo|icon|brand|sephora|mytheresa|pixel|1x1|spacer|beacon|favicon)/i;
 
   function priceToCents(text) {
     const m = String(text || "").match(CUR_NUM_RE);
@@ -105,12 +106,13 @@
   const isMembershipNode  = (el) => MEMBERSHIP_RE.test(nodeTextBag(el));
   const isListishNode     = (el) => LISTISH_RE.test(nodeTextBag(el));
   const isCurrentishNode  = (el) => CURRENTISH_RE.test(nodeTextBag(el));
+  const isLogoNode        = (el) => LOGO_RE.test(nodeTextBag(el));
 
   function pickBestPriceTokenFrom(nodes, { preferMin = true, minCents = 0 } = {}) {
     const pairs = [];
     for (const el of nodes) {
       if (!el) continue;
-      if (isBnplNode(el) || isMembershipNode(el)) continue;
+      if (isBnplNode(el) || isMembershipNode(el) || isLogoNode(el)) continue;
       const t = token(el.textContent || "") || token(el.getAttribute?.("content") || "");
       const cents = priceToCents(t);
       if (cents && cents > 0) {

@@ -4,12 +4,14 @@
   window.__UC_HOOK__ = true;
 
   // --- SAFETY: Only activate on these hosts ---
-  const ALLOW_HOST = /(\.|^)uniqlo\.com$|(\.|^)brooklinen\.com$/i;
+  const ALLOW_HOST = /(\.|^)(uniqlo|brooklinen|sephora|mytheresa)\.com$|(\.|^)sephora\.(us|fr|ca|co\.uk|de|it|es)$/i;
   if (!ALLOW_HOST.test(location.hostname.toLowerCase())) return;
 
   // --- Endpoint signatures (keep tight) ---
   const SHOPIFY_RE = /\/cart\/add(?:\.(?:js|json))?\b/i;                      // Brooklinen
   const SFCC_RE    = /\/Cart-(?:Add|MiniAdd)Product(?:LineItem)?\b/i;         // Uniqlo (SFCC)
+  const SEPHORA_RE = /\/api\/v1\/cart\/add|\/cart\/add|\/add-to-basket/i;     // Sephora
+  const MYTHERESA_RE = /\/api\/cart\/add|\/cart\/add|\/add-to-bag/i;          // Mytheresa
   const GENERIC_RE = /(?:^|\/)AddToCart\b/i;
 
   // Hybris kept for completeness (we're not allowlisting Zara here)
@@ -50,6 +52,8 @@
 
     if (SHOPIFY_RE.test(u)) return m === "POST";
     if (SFCC_RE.test(u))    return m === "POST";
+    if (SEPHORA_RE.test(u)) return /^(POST|PUT|PATCH)$/.test(m);
+    if (MYTHERESA_RE.test(u)) return /^(POST|PUT|PATCH)$/.test(m);
     if (GENERIC_RE.test(u)) return true;
 
     // Hybris-style (extra guard: must carry a qty)
@@ -138,5 +142,5 @@
     } catch {}
   }, true);
 
-  try { console.debug("[UnifiedCart] inpage hook active (uniqlo/brooklinen)"); } catch {}
+  try { console.debug("[UnifiedCart] inpage hook active (uniqlo/brooklinen/sephora/mytheresa)"); } catch {}
 })();

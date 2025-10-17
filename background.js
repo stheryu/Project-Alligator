@@ -14,7 +14,15 @@
 
   // ---- state ---------------------------------------------------------------
   let CART = [];
-  chrome.storage.sync.get({ cart: [] }, ({ cart }) => { CART = Array.isArray(cart) ? cart : []; });
+  chrome.storage.sync.get({ cart: [] }, ({ cart }) => { 
+    CART = Array.isArray(cart) ? cart : []; 
+    // Clear cart if it's too large to prevent quota issues
+    if (JSON.stringify(CART).length > 4000) {
+      logWarn("Clearing oversized cart to prevent quota issues");
+      CART = [];
+      chrome.storage.sync.set({ cart: [] });
+    }
+  });
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area === "sync" && changes.cart) CART = Array.isArray(changes.cart.newValue) ? changes.cart.newValue : [];
   });
@@ -348,11 +356,29 @@
             } catch {}
           }
 
+          // Check storage size before saving
+          const cartSize = JSON.stringify(next).length;
+          log("Cart size:", cartSize, "bytes");
+          
+          if (cartSize > 4000) { // Very conservative limit
+            logWarn("Cart too large, trimming to last 5 items");
+            next = next.slice(-5); // Keep only last 5 items
+          }
+          
           chrome.storage.sync.set({ cart: next }, () => {
             try { sendResponse({ ok: true, saved: true, count: next.length }); } catch {}
           });
         })();
         return true; // keep channel open for async sendResponse
+      }
+      
+      // Clear cart command
+      if (msg.action === "CLEAR_CART") {
+        CART = [];
+        chrome.storage.sync.set({ cart: [] }, () => {
+          try { sendResponse({ ok: true, cleared: true }); } catch {}
+        });
+        return true;
       }
     } catch (e) {
       logError("background error:", e);
@@ -652,7 +678,69 @@ chrome.webRequest.onBeforeRequest.addListener(
   ["requestBody"]
 );
 
-      log("webRequest assist active (SFCC/eBay/Zara/Mango/UNIQLO)");
+      // ---------- Sephora ------------------------------------------------------
+      chrome.webRequest.onBeforeRequest.addListener(
+        (details) => {
+          try {
+            if (!isOn()) return;
+            const method = (details.method || "").toUpperCase();
+            if (!(method === "POST" || method === "PUT" || method === "PATCH")) return;
+
+            const u = String(details.url || "");
+            const host = (() => { try { return new URL(u).hostname; } catch { return ""; } })();
+
+            if (/(\.|^)sephora\.(com|us|fr|ca|co\.uk|de|it|es)$/i.test(host)) {
+              const bodyStr = decodeRequestBody(details);
+              const isAdd = /\/api\/v1\/cart\/add|\/cart\/add|\/add-to-basket/i.test(u) ||
+                           (/\b(addToBasket|addToCart|addItem|addLineItem|cartAdd)\b/i.test(bodyStr) &&
+                            /\b(product|productId|pid|sku|variant|id)\b/i.test(bodyStr));
+              
+              if (isAdd) {
+                const tabId = details.tabId;
+                if (tabId >= 0 && shouldNudge(tabId)) {
+                  log("webRequest assist (Sephora) hit:", u);
+                  retryAddTriggered(tabId, u);
+                }
+              }
+            }
+          } catch {}
+        },
+        { urls: ["*://*.sephora.com/*", "*://*.sephora.us/*", "*://*.sephora.fr/*", "*://*.sephora.ca/*", "*://*.sephora.co.uk/*", "*://*.sephora.de/*", "*://*.sephora.it/*", "*://*.sephora.es/*"], types: ["xmlhttprequest","ping","sub_frame","main_frame","other"] },
+        ["requestBody"]
+      );
+
+      // ---------- Mytheresa ------------------------------------------------------
+      chrome.webRequest.onBeforeRequest.addListener(
+        (details) => {
+          try {
+            if (!isOn()) return;
+            const method = (details.method || "").toUpperCase();
+            if (!(method === "POST" || method === "PUT" || method === "PATCH")) return;
+
+            const u = String(details.url || "");
+            const host = (() => { try { return new URL(u).hostname; } catch { return ""; } })();
+
+            if (/(\.|^)mytheresa\.com$/i.test(host)) {
+              const bodyStr = decodeRequestBody(details);
+              const isAdd = /\/api\/cart\/add|\/cart\/add|\/add-to-bag/i.test(u) ||
+                           (/\b(addToBag|addToCart|addItem|addLineItem|cartAdd)\b/i.test(bodyStr) &&
+                            /\b(product|productId|pid|sku|variant|id)\b/i.test(bodyStr));
+              
+              if (isAdd) {
+                const tabId = details.tabId;
+                if (tabId >= 0 && shouldNudge(tabId)) {
+                  log("webRequest assist (Mytheresa) hit:", u);
+                  retryAddTriggered(tabId, u);
+                }
+              }
+            }
+          } catch {}
+        },
+        { urls: ["*://*.mytheresa.com/*"], types: ["xmlhttprequest","ping","sub_frame","main_frame","other"] },
+        ["requestBody"]
+      );
+
+      log("webRequest assist active (SFCC/eBay/Zara/Mango/UNIQLO/Sephora/Mytheresa)");
     }
   } catch (e) {
     logError("webRequest listener setup error:", e);
